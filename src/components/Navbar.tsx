@@ -20,6 +20,8 @@ import {
   FileText,
   Smartphone,
   TrendingUp,
+  LogOut,
+  Eye,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -40,6 +42,7 @@ interface NavbarProps {
   onOpenUpgradeModal: () => void;
   onOpenPwaModal?: () => void;
   onOpenMonetizationGuide?: () => void;
+  onOpenPreviewModal?: () => void;
   onDownloadPdf: () => void;
 }
 
@@ -60,6 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenUpgradeModal,
   onOpenPwaModal,
   onOpenMonetizationGuide,
+  onOpenPreviewModal,
   onDownloadPdf,
 }) => {
   const [sampleDropdownOpen, setSampleDropdownOpen] = useState(false);
@@ -72,7 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isKm = settings.language === 'km';
   const isPro = currentUser?.isPro || currentUser?.plan === 'pro_lifetime';
 
-  // Close dropdown on outside click
+  // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -91,169 +95,517 @@ export const Navbar: React.FC<NavbarProps> = ({
       className="app-header no-print"
       style={{
         display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '10px 20px',
+        flexDirection: 'column',
+        padding: '12px 24px 12px 24px',
         backgroundColor: 'var(--bg-surface)',
         borderBottom: '1px solid var(--border-color)',
         boxShadow: 'var(--shadow-sm)',
         zIndex: 50,
         gap: '12px',
-        flexWrap: 'wrap',
       }}
     >
-      {/* Brand & Tagline */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <div
-          style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: '10px',
-            background: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#ffffff',
-            boxShadow: '0 4px 10px rgba(37, 99, 235, 0.35)',
-          }}
-        >
-          <GraduationCap size={20} />
-        </div>
-
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span
-              style={{
-                fontSize: '1.15rem',
-                fontWeight: 800,
-                letterSpacing: '-0.02em',
-                color: 'var(--text-primary)',
-              }}
-            >
-              RiebCV <span style={{ fontFamily: 'Kantumruy Pro, sans-serif', color: 'var(--primary)', fontWeight: 700 }}>(រៀប CV)</span>
-            </span>
-
-            <span className="badge badge-bacii" style={{ fontSize: '0.68rem', padding: '1px 6px' }}>
-              {t.badgeBacII}
-            </span>
-
-            {isPro && (
-              <span
-                style={{
-                  backgroundColor: '#f59e0b',
-                  color: '#ffffff',
-                  fontSize: '0.68rem',
-                  fontWeight: 800,
-                  padding: '2px 7px',
-                  borderRadius: '999px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '3px',
-                  boxShadow: '0 2px 6px rgba(245, 158, 11, 0.3)',
-                }}
-              >
-                <Crown size={11} /> PRO
-              </span>
-            )}
-          </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-            {isKm ? 'រៀបចំ CV ស្អាតកម្រិតវិជ្ជាជីវៈ សម្រាប់សិស្សបាក់ឌុប & ការងារដំបូង' : 'Smart CV Builder for Cambodian BacII & Entry-Level Job Seekers'}
-          </div>
-        </div>
-      </div>
-
-      {/* Mode Switcher: Resume vs Cover Letter */}
+      {/* Top Row: Brand & Tagline on Left + Language, Theme & Profile Icon on Right */}
       <div
+        className="header-top-row"
         style={{
           display: 'flex',
-          backgroundColor: 'var(--bg-app)',
-          padding: '3px',
-          borderRadius: 'var(--radius-md)',
-          border: '1px solid var(--border-color)',
-          gap: '3px',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          width: '100%',
+          gap: '12px',
         }}
       >
-        <button
-          type="button"
-          onClick={() => onSelectDocType('cv')}
-          style={{
-            padding: '5px 12px',
-            borderRadius: 'var(--radius-sm)',
-            fontSize: '0.8125rem',
-            fontWeight: activeDocType === 'cv' ? 700 : 500,
-            backgroundColor: activeDocType === 'cv' ? 'var(--primary)' : 'transparent',
-            color: activeDocType === 'cv' ? '#ffffff' : 'var(--text-secondary)',
-            border: 'none',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <FileText size={14} />
-          <span>{isKm ? 'ប្រវត្តិរូប (CV)' : 'Resume (CV)'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectDocType('cover-letter')}
-          style={{
-            padding: '5px 12px',
-            borderRadius: 'var(--radius-sm)',
-            fontSize: '0.8125rem',
-            fontWeight: activeDocType === 'cover-letter' ? 700 : 500,
-            backgroundColor: activeDocType === 'cover-letter' ? 'var(--primary)' : 'transparent',
-            color: activeDocType === 'cover-letter' ? '#ffffff' : 'var(--text-secondary)',
-            border: 'none',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <Mail size={14} />
-          <span>{isKm ? 'លិខិតអម (Cover Letter)' : 'Cover Letter'}</span>
-          <span
+        {/* Brand & Tagline */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+          <div
             style={{
-              fontSize: '0.62rem',
-              backgroundColor: activeDocType === 'cover-letter' ? 'rgba(255,255,255,0.25)' : 'var(--primary)',
+              width: '38px',
+              height: '38px',
+              borderRadius: '11px',
+              background: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               color: '#ffffff',
-              padding: '1px 6px',
-              borderRadius: '999px',
-              fontWeight: 800,
+              boxShadow: '0 4px 10px rgba(37, 99, 235, 0.3)',
+              flexShrink: 0,
             }}
           >
-            AI ✨
-          </span>
-        </button>
+            <GraduationCap size={21} />
+          </div>
+
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  fontSize: '1.18rem',
+                  fontWeight: 800,
+                  letterSpacing: '-0.02em',
+                  color: 'var(--text-primary)',
+                  lineHeight: 1.2,
+                }}
+              >
+                RiebCV{' '}
+                <span style={{ fontFamily: 'Kantumruy Pro, sans-serif', color: 'var(--primary)', fontWeight: 700 }}>
+                  (រៀប CV)
+                </span>
+              </span>
+
+              <span className="badge badge-bacii" style={{ fontSize: '0.68rem', padding: '2px 8px', fontWeight: 700 }}>
+                {t.badgeBacII}
+              </span>
+
+              {isPro && (
+                <span
+                  style={{
+                    backgroundColor: '#f59e0b',
+                    color: '#ffffff',
+                    fontSize: '0.68rem',
+                    fontWeight: 800,
+                    padding: '2px 7px',
+                    borderRadius: '999px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '3px',
+                    boxShadow: '0 2px 6px rgba(245, 158, 11, 0.3)',
+                  }}
+                >
+                  <Crown size={11} /> PRO
+                </span>
+              )}
+            </div>
+            <div
+              style={{
+                fontSize: '0.74rem',
+                color: 'var(--text-muted)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {isKm
+                ? 'រៀបចំ CV ស្អាតកម្រិតវិជ្ជាជីវៈ សម្រាប់សិស្សបាក់ឌុប & ការងារដំបូង'
+                : 'Smart CV Builder for Cambodian BacII & Entry-Level Job Seekers'}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Utility Controls: Language Switcher, Theme Toggle, Profile Icon */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+          {/* Language Switcher */}
+          <div
+            style={{
+              display: 'flex',
+              backgroundColor: 'var(--bg-app)',
+              border: '1px solid var(--border-color)',
+              borderRadius: '999px',
+              padding: '3px',
+              gap: '2px',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => onUpdateLanguage('km')}
+              style={{
+                padding: '4px 10px',
+                borderRadius: '999px',
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                fontFamily: 'Kantumruy Pro, sans-serif',
+                border: 'none',
+                cursor: 'pointer',
+                background: settings.language === 'km' ? 'var(--primary)' : 'transparent',
+                color: settings.language === 'km' ? '#ffffff' : 'var(--text-secondary)',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              🇰🇭 ខ្មែរ
+            </button>
+            <button
+              type="button"
+              onClick={() => onUpdateLanguage('en')}
+              style={{
+                padding: '4px 10px',
+                borderRadius: '999px',
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                border: 'none',
+                cursor: 'pointer',
+                background: settings.language === 'en' ? 'var(--primary)' : 'transparent',
+                color: settings.language === 'en' ? '#ffffff' : 'var(--text-secondary)',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              🇬🇧 EN
+            </button>
+          </div>
+
+          {/* Dark/Light Mode Switcher */}
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="btn btn-secondary btn-sm"
+            style={{
+              borderRadius: '999px',
+              width: '34px',
+              height: '34px',
+              padding: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {theme === 'dark' ? <Sun size={15} color="#f59e0b" /> : <Moon size={15} color="#6366f1" />}
+          </button>
+
+          {/* Clean User Profile Icon & Dropdown Menu */}
+          <div style={{ position: 'relative' }} ref={userMenuRef}>
+            <button
+              type="button"
+              onClick={() => setUserDropdownOpen((prev) => !prev)}
+              title={currentUser ? `${currentUser.name} (${currentUser.email})` : t.auth.signIn}
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '999px',
+                background: isPro
+                  ? 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)'
+                  : 'linear-gradient(135deg, #38bdf8 0%, #2563eb 100%)',
+                color: '#ffffff',
+                border: '2px solid var(--bg-surface)',
+                boxShadow: '0 2px 8px rgba(37, 99, 235, 0.28)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                position: 'relative',
+                transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+              }}
+            >
+              {isPro ? <Crown size={18} /> : <User size={18} />}
+              {currentUser && (
+                <span
+                  style={{
+                    position: 'absolute',
+                    bottom: '-1px',
+                    right: '-1px',
+                    width: '10px',
+                    height: '10px',
+                    borderRadius: '999px',
+                    backgroundColor: '#10b981',
+                    border: '2px solid var(--bg-surface)',
+                  }}
+                />
+              )}
+            </button>
+
+            {userDropdownOpen && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '100%',
+                  right: 0,
+                  marginTop: '8px',
+                  width: '245px',
+                  backgroundColor: 'var(--bg-surface)',
+                  border: '1px solid var(--border-color)',
+                  borderRadius: 'var(--radius-md)',
+                  boxShadow: 'var(--shadow-xl)',
+                  padding: '8px',
+                  zIndex: 120,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
+                }}
+              >
+                {currentUser ? (
+                  <>
+                    <div style={{ padding: '8px 10px', borderBottom: '1px solid var(--border-color)', marginBottom: '2px' }}>
+                      <div style={{ fontSize: '0.86rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>{currentUser.name}</span>
+                        {isPro && (
+                          <span style={{ fontSize: '0.65rem', backgroundColor: '#f59e0b', color: '#fff', padding: '1px 5px', borderRadius: '4px' }}>
+                            PRO
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>{currentUser.email}</div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onOpenAccountModal();
+                        setUserDropdownOpen(false);
+                      }}
+                      className="btn btn-secondary btn-sm"
+                      style={{ justifyContent: 'flex-start', border: 'none', padding: '7px 10px' }}
+                    >
+                      <User size={14} color="var(--primary)" />
+                      <span>{t.auth.myAccount}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onOpenAuthModal();
+                        setUserDropdownOpen(false);
+                      }}
+                      className="btn btn-secondary btn-sm"
+                      style={{ justifyContent: 'flex-start', border: 'none', padding: '7px 10px' }}
+                    >
+                      <LogIn size={14} color="#6366f1" />
+                      <span>{isKm ? 'ប្តូរគណនី / ចូលប្រើ' : 'Switch Account'}</span>
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenAuthModal();
+                      setUserDropdownOpen(false);
+                    }}
+                    className="btn btn-primary btn-sm"
+                    style={{ justifyContent: 'flex-start', padding: '8px 10px', marginBottom: '2px' }}
+                  >
+                    <LogIn size={14} />
+                    <span>{t.auth.signIn}</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenResumesModal();
+                    setUserDropdownOpen(false);
+                  }}
+                  className="btn btn-secondary btn-sm"
+                  style={{ justifyContent: 'flex-start', border: 'none', padding: '7px 10px' }}
+                >
+                  <FolderOpen size={14} color="var(--primary)" />
+                  <span>{t.auth.myResumes} ({savedResumes.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenSaveModal();
+                    setUserDropdownOpen(false);
+                  }}
+                  className="btn btn-secondary btn-sm"
+                  style={{ justifyContent: 'flex-start', border: 'none', padding: '7px 10px' }}
+                >
+                  <Save size={14} />
+                  <span>{t.saveData}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDownloadPdf();
+                    setUserDropdownOpen(false);
+                  }}
+                  className="btn btn-secondary btn-sm"
+                  style={{ justifyContent: 'flex-start', border: 'none', padding: '7px 10px' }}
+                >
+                  <Download size={14} color="var(--primary)" />
+                  <span>
+                    {activeDocType === 'cover-letter'
+                      ? isKm
+                        ? 'ទាញយកលិខិតអម PDF'
+                        : 'Download Letter PDF'
+                      : t.exportPdf}
+                  </span>
+                </button>
+
+                {onOpenPwaModal && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenPwaModal();
+                      setUserDropdownOpen(false);
+                    }}
+                    className="btn btn-secondary btn-sm"
+                    style={{ justifyContent: 'flex-start', border: 'none', padding: '7px 10px' }}
+                  >
+                    <Smartphone size={14} color="var(--primary)" />
+                    <span>{isKm ? 'ដំឡើង App (PWA)' : 'Install App (PWA)'}</span>
+                  </button>
+                )}
+
+                {onOpenMonetizationGuide && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenMonetizationGuide();
+                      setUserDropdownOpen(false);
+                    }}
+                    className="btn btn-secondary btn-sm"
+                    style={{ justifyContent: 'flex-start', border: 'none', padding: '7px 10px' }}
+                  >
+                    <TrendingUp size={14} color="#059669" />
+                    <span>{isKm ? 'យុទ្ធសាស្ត្ររកចំណូល' : 'Monetization Guide'}</span>
+                  </button>
+                )}
+
+                {!isPro && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenUpgradeModal();
+                      setUserDropdownOpen(false);
+                    }}
+                    className="btn btn-sm"
+                    style={{
+                      justifyContent: 'flex-start',
+                      background: 'linear-gradient(135deg, #f59e0b, #ea580c)',
+                      color: '#ffffff',
+                      fontWeight: 700,
+                      padding: '7px 10px',
+                      margin: '4px 0 2px 0',
+                    }}
+                  >
+                    <Crown size={14} />
+                    <span>PRO ($4.99)</span>
+                  </button>
+                )}
+
+                {currentUser && (
+                  <>
+                    <div style={{ borderTop: '1px solid var(--border-color)', margin: '2px 0' }} />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logout();
+                        setUserDropdownOpen(false);
+                      }}
+                      className="btn btn-secondary btn-sm"
+                      style={{ justifyContent: 'flex-start', border: 'none', color: '#ef4444', padding: '7px 10px' }}
+                    >
+                      <LogOut size={14} />
+                      <span>{t.auth.signOut}</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* Center Actions / Shortcuts */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-        {/* My Resumes Drawer Button */}
+      {/* Second Row: Clean Balanced Action Bar */}
+      <div
+        className="header-action-row"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-start',
+          width: '100%',
+          gap: '10px',
+          flexWrap: 'wrap',
+        }}
+      >
+        {/* 1. Mode Switcher: Resume vs Cover Letter */}
+        <div
+          style={{
+            display: 'flex',
+            backgroundColor: 'var(--bg-app)',
+            padding: '4px',
+            borderRadius: 'var(--radius-md)',
+            border: '1px solid var(--border-color)',
+            gap: '4px',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => onSelectDocType('cv')}
+            style={{
+              padding: '6px 14px',
+              borderRadius: 'var(--radius-sm)',
+              fontSize: '0.82rem',
+              fontWeight: activeDocType === 'cv' ? 700 : 500,
+              backgroundColor: activeDocType === 'cv' ? 'var(--primary)' : 'transparent',
+              color: activeDocType === 'cv' ? '#ffffff' : 'var(--text-secondary)',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <FileText size={14} />
+            <span>{isKm ? 'ប្រវត្តិរូប (CV)' : 'Resume (CV)'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectDocType('cover-letter')}
+            style={{
+              padding: '6px 14px',
+              borderRadius: 'var(--radius-sm)',
+              fontSize: '0.82rem',
+              fontWeight: activeDocType === 'cover-letter' ? 700 : 500,
+              backgroundColor: activeDocType === 'cover-letter' ? 'var(--primary)' : 'transparent',
+              color: activeDocType === 'cover-letter' ? '#ffffff' : 'var(--text-secondary)',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <Mail size={14} />
+            <span>{isKm ? 'លិខិតអម (Cover Letter)' : 'Cover Letter'}</span>
+            <span
+              style={{
+                fontSize: '0.64rem',
+                backgroundColor: activeDocType === 'cover-letter' ? 'rgba(255,255,255,0.25)' : 'var(--primary)',
+                color: '#ffffff',
+                padding: '1px 6px',
+                borderRadius: '999px',
+                fontWeight: 800,
+              }}
+            >
+              AI ✨
+            </span>
+          </button>
+        </div>
+
+        {/* Subtle Separator */}
+        <div
+          style={{
+            width: '1px',
+            height: '24px',
+            backgroundColor: 'var(--border-color)',
+            margin: '0 2px',
+          }}
+        />
+
+        {/* 2. Student Tips */}
         <button
           type="button"
-          onClick={onOpenResumesModal}
+          onClick={onOpenTipsModal}
           className="btn btn-secondary btn-sm"
-          style={{ fontWeight: 600 }}
+          style={{ padding: '7px 14px', fontSize: '0.82rem', fontWeight: 600 }}
         >
-          <FolderOpen size={14} color="var(--primary)" />
-          <span>{t.auth.myResumes} ({savedResumes.length})</span>
+          <BookOpen size={15} color="#10b981" />
+          <span>{isKm ? 'សៀវភៅណែនាំ' : 'Student Tips'}</span>
         </button>
 
-        {/* Sample Profile Dropdown */}
+        {/* 3. Load Sample CV Dropdown */}
         <div style={{ position: 'relative' }} ref={dropdownRef}>
           <button
             type="button"
             onClick={() => setSampleDropdownOpen((prev) => !prev)}
             className="btn btn-secondary btn-sm"
-            style={{ fontWeight: 600 }}
+            style={{ padding: '7px 14px', fontSize: '0.82rem', fontWeight: 600 }}
           >
-            <Layers size={14} />
+            <Layers size={15} />
             <span>{t.loadSample}</span>
-            <ChevronDown size={13} />
+            <ChevronDown size={14} />
           </button>
 
           {sampleDropdownOpen && (
@@ -269,13 +621,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                 borderRadius: 'var(--radius-md)',
                 boxShadow: 'var(--shadow-xl)',
                 padding: '6px',
-                zIndex: 100,
+                zIndex: 120,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '4px',
               }}
             >
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', padding: '6px 10px', textTransform: 'uppercase' }}>
+              <div
+                style={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  color: 'var(--text-muted)',
+                  padding: '6px 10px',
+                  textTransform: 'uppercase',
+                }}
+              >
                 {t.sampleProfiles.title}
               </div>
 
@@ -318,303 +678,57 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
 
-        {/* AI Assistant Button */}
+        {/* 4. AI Assistant Button */}
         <button
           type="button"
           onClick={onOpenAiModal}
           className="btn btn-accent btn-sm"
+          style={{ padding: '7px 16px', fontSize: '0.82rem', fontWeight: 700 }}
         >
-          <Sparkles size={14} />
+          <Sparkles size={15} />
           <span>{isKm ? 'ជំនួយការ AI' : 'AI Assistant'}</span>
         </button>
 
-        {/* Student Job Handbook */}
+        {/* 5. My Resumes Drawer Button */}
         <button
           type="button"
-          onClick={onOpenTipsModal}
+          onClick={onOpenResumesModal}
           className="btn btn-secondary btn-sm"
+          style={{ padding: '7px 14px', fontSize: '0.82rem', fontWeight: 600 }}
         >
-          <BookOpen size={14} color="#10b981" />
-          <span>{isKm ? 'សៀវភៅណែនាំ' : 'Student Tips'}</span>
-        </button>
-
-        {/* Save / Backup Button */}
-        <button
-          type="button"
-          onClick={onOpenSaveModal}
-          className="btn btn-secondary btn-sm"
-        >
-          <Save size={14} />
-          <span>{t.saveData}</span>
-        </button>
-
-        {/* PWA Install Button */}
-        {onOpenPwaModal && (
-          <button
-            type="button"
-            onClick={onOpenPwaModal}
-            className="btn btn-secondary btn-sm"
-            style={{
-              fontWeight: 600,
-              borderColor: 'rgba(37, 99, 235, 0.3)',
-              backgroundColor: 'rgba(37, 99, 235, 0.05)',
-              color: 'var(--primary)',
-            }}
-            title={isKm ? 'ដំឡើង App លើទូរស័ព្ទ / កុំព្យូទ័រ' : 'Install PWA on Phone / Desktop'}
-          >
-            <Smartphone size={14} />
-            <span>{isKm ? '📲 ដំឡើង App' : '📲 Install App'}</span>
-          </button>
-        )}
-
-        {/* Monetization / Phase 3 Playbook Guide */}
-        {onOpenMonetizationGuide && (
-          <button
-            type="button"
-            onClick={onOpenMonetizationGuide}
-            className="btn btn-secondary btn-sm"
-            style={{
-              fontWeight: 600,
-              borderColor: 'rgba(16, 185, 129, 0.3)',
-              backgroundColor: 'rgba(16, 185, 129, 0.05)',
-              color: '#059669',
-            }}
-            title={isKm ? 'យុទ្ធសាស្ត្ររកចំណូល & KHQR' : 'Phase 3: Monetization & KHQR Playbook'}
-          >
-            <TrendingUp size={14} />
-            <span>{isKm ? 'រកចំណូល' : 'Monetize'}</span>
-          </button>
-        )}
-
-        {/* Upgrade / Unlock Button if not pro */}
-        {!isPro && (
-          <button
-            type="button"
-            onClick={onOpenUpgradeModal}
-            className="btn btn-sm"
-            style={{
-              background: 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
-              color: '#ffffff',
-              fontWeight: 700,
-              boxShadow: '0 4px 10px rgba(245, 158, 11, 0.3)',
-            }}
-          >
-            <Crown size={14} />
-            <span>PRO ($4.99)</span>
-          </button>
-        )}
-      </div>
-
-      {/* Right Controls: User Profile, Language, Theme, Download */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        {/* User Account / Profile Button */}
-        {currentUser ? (
-          <div style={{ position: 'relative' }} ref={userMenuRef}>
-            <button
-              type="button"
-              onClick={() => setUserDropdownOpen((prev) => !prev)}
-              className="btn btn-secondary btn-sm"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                borderColor: isPro ? 'rgba(245, 158, 11, 0.4)' : 'var(--border-color)',
-              }}
-            >
-              <div
-                style={{
-                  width: '22px',
-                  height: '22px',
-                  borderRadius: '999px',
-                  backgroundColor: isPro ? '#f59e0b' : 'var(--primary)',
-                  color: '#fff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '0.7rem',
-                  fontWeight: 800,
-                }}
-              >
-                {isPro ? <Crown size={12} /> : currentUser.name.charAt(0).toUpperCase()}
-              </div>
-              <span style={{ maxWidth: '100px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {currentUser.name}
-              </span>
-              <ChevronDown size={12} />
-            </button>
-
-            {userDropdownOpen && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '100%',
-                  right: 0,
-                  marginTop: '6px',
-                  width: '220px',
-                  backgroundColor: 'var(--bg-surface)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: 'var(--radius-md)',
-                  boxShadow: 'var(--shadow-xl)',
-                  padding: '6px',
-                  zIndex: 100,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '4px',
-                }}
-              >
-                <div style={{ padding: '8px 10px', borderBottom: '1px solid var(--border-color)' }}>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-                    {currentUser.name}
-                  </div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                    {currentUser.email}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    onOpenAccountModal();
-                    setUserDropdownOpen(false);
-                  }}
-                  className="btn btn-secondary btn-sm"
-                  style={{ justifyContent: 'flex-start', border: 'none', padding: '6px 10px' }}
-                >
-                  <User size={14} />
-                  <span>{t.auth.myAccount}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    onOpenResumesModal();
-                    setUserDropdownOpen(false);
-                  }}
-                  className="btn btn-secondary btn-sm"
-                  style={{ justifyContent: 'flex-start', border: 'none', padding: '6px 10px' }}
-                >
-                  <FolderOpen size={14} />
-                  <span>{t.auth.myResumes}</span>
-                </button>
-
-                {!isPro && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onOpenUpgradeModal();
-                      setUserDropdownOpen(false);
-                    }}
-                    className="btn btn-sm"
-                    style={{
-                      justifyContent: 'flex-start',
-                      background: 'linear-gradient(135deg, #f59e0b, #ea580c)',
-                      color: '#ffffff',
-                      fontWeight: 700,
-                      padding: '6px 10px',
-                      margin: '2px 0',
-                    }}
-                  >
-                    <Crown size={14} />
-                    <span>{t.pricing.upgradeNow}</span>
-                  </button>
-                )}
-
-                <div style={{ borderTop: '1px solid var(--border-color)', margin: '2px 0' }} />
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    logout();
-                    setUserDropdownOpen(false);
-                  }}
-                  className="btn btn-secondary btn-sm"
-                  style={{ justifyContent: 'flex-start', border: 'none', color: '#ef4444', padding: '6px 10px' }}
-                >
-                  <span>{t.auth.signOut}</span>
-                </button>
-              </div>
-            )}
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={onOpenAuthModal}
-            className="btn btn-secondary btn-sm"
-            style={{ fontWeight: 600 }}
-          >
-            <LogIn size={14} color="var(--primary)" />
-            <span>{t.auth.signIn}</span>
-          </button>
-        )}
-
-        {/* Language Switcher */}
-        <div style={{ display: 'flex', backgroundColor: 'var(--bg-app)', border: '1px solid var(--border-color)', borderRadius: '999px', padding: '2px' }}>
-          <button
-            type="button"
-            onClick={() => onUpdateLanguage('km')}
-            style={{
-              padding: '4px 8px',
-              borderRadius: '999px',
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              fontFamily: 'Kantumruy Pro, sans-serif',
-              border: 'none',
-              cursor: 'pointer',
-              background: settings.language === 'km' ? 'var(--primary)' : 'transparent',
-              color: settings.language === 'km' ? '#ffffff' : 'var(--text-secondary)',
-              transition: 'all 0.15s ease',
-            }}
-          >
-            🇰🇭 ខ្មែរ
-          </button>
-          <button
-            type="button"
-            onClick={() => onUpdateLanguage('en')}
-            style={{
-              padding: '4px 8px',
-              borderRadius: '999px',
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              border: 'none',
-              cursor: 'pointer',
-              background: settings.language === 'en' ? 'var(--primary)' : 'transparent',
-              color: settings.language === 'en' ? '#ffffff' : 'var(--text-secondary)',
-              transition: 'all 0.15s ease',
-            }}
-          >
-            🇬🇧 EN
-          </button>
-        </div>
-
-        {/* Dark/Light Mode Switcher */}
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          className="btn btn-secondary btn-sm"
-          style={{ borderRadius: '999px', padding: '6px 8px' }}
-          title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        >
-          {theme === 'dark' ? <Sun size={14} color="#f59e0b" /> : <Moon size={14} color="#6366f1" />}
-        </button>
-
-        {/* Quick Download PDF */}
-        <button
-          type="button"
-          onClick={onDownloadPdf}
-          className="btn btn-primary btn-sm"
-          style={{
-            background: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)',
-            border: 'none',
-            boxShadow: '0 4px 10px rgba(37, 99, 235, 0.3)',
-          }}
-        >
-          <Download size={14} />
+          <FolderOpen size={15} color="var(--primary)" />
           <span>
-            {activeDocType === 'cover-letter'
-              ? (isKm ? 'ទាញយកលិខិតអម PDF' : 'Download Letter PDF')
-              : t.exportPdf}
+            {t.auth.myResumes} ({savedResumes.length})
           </span>
         </button>
+
+        {/* 6. Preview CV / Letter Button */}
+        {onOpenPreviewModal && (
+          <button
+            type="button"
+            onClick={onOpenPreviewModal}
+            className="btn btn-secondary btn-sm"
+            style={{
+              padding: '7px 14px',
+              fontSize: '0.82rem',
+              fontWeight: 700,
+              borderColor: 'rgba(37, 99, 235, 0.35)',
+              backgroundColor: 'var(--primary-light)',
+              color: 'var(--primary)',
+            }}
+          >
+            <Eye size={15} />
+            <span>
+              {activeDocType === 'cover-letter'
+                ? isKm
+                  ? 'មើលលិខិតអម'
+                  : 'Preview Letter'
+                : isKm
+                ? 'មើល CV ពេញ'
+                : 'Preview CV'}
+            </span>
+          </button>
+        )}
       </div>
     </header>
   );
