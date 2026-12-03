@@ -9,7 +9,7 @@ import { CreativeGradientCoverLetter } from './templates/CreativeGradientCoverLe
 import { ExecutiveNavyCoverLetter } from './templates/ExecutiveNavyCoverLetter';
 import { StudentClassicCoverLetter } from './templates/StudentClassicCoverLetter';
 import { FramedInternshipCoverLetter } from './templates/FramedInternshipCoverLetter';
-import { ZoomIn, ZoomOut, Download, Printer, Lock, Crown } from 'lucide-react';
+import { ZoomIn, ZoomOut, Download, Printer, Lock, Crown, CheckCircle } from 'lucide-react';
 import { exportCvToPdf, printCv } from '../../utils/pdfExport';
 
 interface CoverLetterPreviewProps {
@@ -100,23 +100,24 @@ export const CoverLetterPreview: React.FC<CoverLetterPreviewProps> = ({
         position: 'relative',
       }}
     >
-      {/* Floating Toolbar */}
+      {/* Top Control Bar */}
       <div
         className="preview-toolbar no-print"
         style={{
-          position: 'sticky',
-          top: '12px',
-          zIndex: 30,
           display: 'flex',
+          justifyContent: 'space-between',
           alignItems: 'center',
+          width: '100%',
+          maxWidth: '794px',
+          marginBottom: '12px',
+          backgroundColor: 'var(--bg-surface)',
+          padding: '10px 16px',
+          borderRadius: '12px',
+          border: '1px solid var(--border-color)',
+          boxShadow: 'var(--shadow-md)',
           gap: '12px',
-          backgroundColor: 'rgba(17, 24, 39, 0.85)',
-          backdropFilter: 'blur(12px)',
-          padding: '8px 16px',
-          borderRadius: '999px',
-          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
-          color: '#ffffff',
-          marginBottom: '20px',
+          flexWrap: 'wrap',
+          zIndex: 10,
         }}
       >
         {/* Zoom Controls */}
@@ -124,16 +125,21 @@ export const CoverLetterPreview: React.FC<CoverLetterPreviewProps> = ({
           <button
             type="button"
             onClick={handleZoomOut}
-            className="btn btn-sm"
-            style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.1)', color: '#fff' }}
+            className="btn btn-secondary btn-sm"
             title="Zoom Out"
+            style={{ padding: '6px 8px' }}
           >
-            <ZoomOut size={14} />
+            <ZoomOut size={16} />
           </button>
 
           <span
-            onClick={handleResetZoom}
-            style={{ fontSize: '0.78rem', minWidth: '42px', textAlign: 'center', cursor: 'pointer', fontWeight: 600 }}
+            style={{
+              fontSize: '0.82rem',
+              fontWeight: 600,
+              minWidth: '45px',
+              textAlign: 'center',
+              color: 'var(--text-secondary)',
+            }}
           >
             {Math.round(zoom * 100)}%
           </span>
@@ -141,48 +147,84 @@ export const CoverLetterPreview: React.FC<CoverLetterPreviewProps> = ({
           <button
             type="button"
             onClick={handleZoomIn}
-            className="btn btn-sm"
-            style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.1)', color: '#fff' }}
+            className="btn btn-secondary btn-sm"
             title="Zoom In"
+            style={{ padding: '6px 8px' }}
           >
-            <ZoomIn size={14} />
+            <ZoomIn size={16} />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleResetZoom}
+            className="btn btn-secondary btn-sm"
+            title="Reset Zoom"
+            style={{ fontSize: '0.75rem', padding: '6px 10px' }}
+          >
+            Fit
           </button>
         </div>
 
-        <div style={{ width: '1px', height: '18px', backgroundColor: 'rgba(255,255,255,0.2)' }} />
+        {/* Template Tier Indicator */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '0.78rem',
+            color: '#059669',
+            fontWeight: 600,
+            background: 'rgba(16, 185, 129, 0.1)',
+            padding: '4px 10px',
+            borderRadius: '999px',
+            border: '1px solid rgba(16, 185, 129, 0.25)',
+          }}
+        >
+          <CheckCircle size={14} />
+          <span>{isKm ? 'ម៉ូដឥតគិតថ្លៃ • A4 Ready' : 'Free Template • A4 Ready'}</span>
+        </div>
 
         {/* Print & Download */}
-        <button
-          type="button"
-          onClick={printCv}
-          className="btn btn-sm"
-          style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.15)', color: '#ffffff' }}
-        >
-          <Printer size={14} />
-          <span>{isKm ? 'ព្រីន' : 'Print'}</span>
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <button
+            type="button"
+            onClick={printCv}
+            className="btn btn-secondary btn-sm"
+            title="Print Cover Letter directly"
+          >
+            <Printer size={15} />
+            <span>{isKm ? 'ព្រីន' : 'Print'}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={handleDownloadPdf}
-          disabled={isExporting}
-          className="btn btn-sm btn-primary"
-          style={{ padding: '6px 16px', fontWeight: 700 }}
-        >
-          {isExporting ? (
-            <span>{isKm ? 'កំពុងទាញយក...' : 'Exporting...'}</span>
-          ) : currentConfig.isPro && !isUnlocked ? (
-            <>
-              <Lock size={14} />
-              <span>{isKm ? 'ដោះសោដើម្បីទាញយក' : 'Unlock PRO PDF'}</span>
-            </>
-          ) : (
-            <>
-              <Download size={14} />
-              <span>{isKm ? 'ទាញយក PDF' : 'Download PDF'}</span>
-            </>
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={isExporting}
+            className="btn btn-primary btn-sm"
+            style={{
+              background:
+                currentConfig.isPro && !isUnlocked
+                  ? 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)'
+                  : 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)',
+              border: 'none',
+              boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
+            }}
+          >
+            {isExporting ? (
+              <span>{isKm ? 'កំពុងទាញយក...' : 'Rendering PDF...'}</span>
+            ) : currentConfig.isPro && !isUnlocked ? (
+              <>
+                <Lock size={14} />
+                <span>{isKm ? 'ដោះសោ & ទាញយក' : 'Unlock PRO PDF'}</span>
+              </>
+            ) : (
+              <>
+                <Download size={15} />
+                <span>{isKm ? 'ទាញយក PDF' : 'Download PDF'}</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Lock Notice Banner for PRO templates */}
@@ -215,15 +257,14 @@ export const CoverLetterPreview: React.FC<CoverLetterPreviewProps> = ({
 
       {/* A4 Sheet Container */}
       <div
-        id="cover-letter-a4-document"
-        className="a4-page-wrapper"
+        className="a4-zoom-container"
         style={{
           transform: `scale(${zoom})`,
-          transformOrigin: 'top center',
-          marginBottom: '40px',
         }}
       >
-        {renderTemplate()}
+        <div id="cover-letter-a4-document" className="a4-page-wrapper">
+          {renderTemplate()}
+        </div>
       </div>
     </div>
   );
