@@ -228,14 +228,14 @@ export const COVER_LETTER_SAMPLES: CoverLetterSample[] = [
       salutation: 'Dear Mr. Stevens,',
       openingParagraph:
         'I am writing to apply for the Software Developer position at GreenTech Solutions, which was advertised on your company’s careers portal. With a strong background in modern software engineering, extensive experience in full-stack web development, and a passion for creating efficient and user-friendly applications, I believe I would be an excellent fit for your team.',
-      body1:
+      bodyParagraph1:
         'In my previous role at Innovatech, I led the development of several key projects, including the creation of a customer management system that improved client satisfaction by 20%. My proficiency in languages such as TypeScript, React, Node.js, and Python, along with my experience in agile methodologies, allows me to collaborate effectively with cross-functional teams and deliver high-quality solutions on time.',
-      body2:
+      bodyParagraph2:
         'I am excited about the opportunity to contribute to GreenTech Solutions’ innovative clean-tech projects and help the company achieve its sustainable mission. I bring strong automated test coverage discipline, fast code turnaround, and a dedication to writing maintainable, scalable web architecture.',
-      closing:
+      closingParagraph:
         'I have attached my resume for your consideration and would appreciate the opportunity to further discuss my qualifications in an interview. Thank you for your time and consideration.',
       signOff: 'Yours sincerely,',
-    } as any,
+    },
   },
   {
     id: 'sample-internship-framed',
