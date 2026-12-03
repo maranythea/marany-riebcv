@@ -118,6 +118,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Brand & Tagline */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
           <div
+            className="brand-logo"
             style={{
               width: '38px',
               height: '38px',
@@ -137,6 +138,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span
+                className="brand-title"
                 style={{
                   fontSize: '1.18rem',
                   fontWeight: 800,
@@ -151,7 +153,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               </span>
 
-              <span className="badge badge-bacii" style={{ fontSize: '0.68rem', padding: '2px 8px', fontWeight: 700 }}>
+              <span
+                className="badge badge-bacii brand-badge-bacii"
+                style={{ fontSize: '0.68rem', padding: '2px 8px', fontWeight: 700 }}
+              >
                 {t.badgeBacII}
               </span>
 
@@ -175,6 +180,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
             <div
+              className="brand-tagline"
               style={{
                 fontSize: '0.74rem',
                 color: 'var(--text-muted)',
@@ -206,6 +212,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => onUpdateLanguage('km')}
+              className="lang-switcher-btn"
               style={{
                 padding: '4px 10px',
                 borderRadius: '999px',
@@ -224,6 +231,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => onUpdateLanguage('en')}
+              className="lang-switcher-btn"
               style={{
                 padding: '4px 10px',
                 borderRadius: '999px',
@@ -508,6 +516,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       >
         {/* 1. Mode Switcher: Resume vs Cover Letter */}
         <div
+          className="header-mode-switcher"
           style={{
             display: 'flex',
             backgroundColor: 'var(--bg-app)',
@@ -576,6 +585,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Subtle Separator */}
         <div
+          className="header-divider"
           style={{
             width: '1px',
             height: '24px',
@@ -615,7 +625,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 top: '100%',
                 left: 0,
                 marginTop: '6px',
-                width: '320px',
+                width: '300px',
+                maxWidth: 'calc(100vw - 24px)',
                 backgroundColor: 'var(--bg-surface)',
                 border: '1px solid var(--border-color)',
                 borderRadius: 'var(--radius-md)',
