@@ -342,6 +342,13 @@ body {
 }
 
 /* A4 Sheet Styles */
+.a4-zoom-container {
+  transform-origin: top center;
+  transition: transform 0.15s ease-out;
+  margin-bottom: 40px;
+  position: relative;
+}
+
 .a4-page-wrapper {
   background: #ffffff;
   color: #1f2937;
@@ -368,16 +375,27 @@ body {
 
 /* Print Media Queries */
 @media print {
-  body, html {
-    background: white !important;
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  html,
+  body {
+    background: #ffffff !important;
     margin: 0 !important;
     padding: 0 !important;
+    width: 210mm !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   .no-print,
   .app-header,
   .form-panel,
   .mobile-view-tabs,
   .preview-toolbar,
+  .modal-backdrop,
   .tips-modal,
   .ai-modal,
   .strength-badge {
@@ -385,26 +403,43 @@ body {
   }
   .app-container,
   .main-content,
-  .preview-panel {
+  .preview-panel,
+  .preview-panel.mobile-hidden {
     display: block !important;
     height: auto !important;
-    width: 100% !important;
+    min-height: 0 !important;
+    width: 210mm !important;
     padding: 0 !important;
     margin: 0 !important;
-    background: white !important;
+    background: #ffffff !important;
+    background-image: none !important;
     overflow: visible !important;
+  }
+  .a4-zoom-container {
+    transform: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 210mm !important;
+    height: auto !important;
   }
   .a4-page-wrapper {
     box-shadow: none !important;
     margin: 0 !important;
-    width: 100% !important;
-    min-height: 100vh !important;
+    padding: 0 !important;
+    width: 210mm !important;
+    min-height: 0 !important;
+    height: auto !important;
     transform: none !important;
-    page-break-after: avoid;
+    overflow: hidden !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
   }
-  @page {
-    size: A4 portrait;
-    margin: 0;
+  .cv-template,
+  .cover-letter-template {
+    min-height: 296mm !important;
+    max-height: 296.5mm !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
   }
 }
 
