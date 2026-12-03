@@ -32,30 +32,45 @@ export const CoverLetterPreview: React.FC<CoverLetterPreviewProps> = ({
   const currentConfig = COVER_LETTER_TEMPLATES_CONFIG.find((t) => t.id === settings.templateId) || COVER_LETTER_TEMPLATES_CONFIG[0];
   const isUnlocked = isCoverLetterTemplateUnlocked(settings.templateId);
 
-  // Auto fit zoom for screen size (desktop and mobile)
+  // Auto fit zoom cleanly on desktop, laptop, tablet, and mobile (including tab switches)
+  const computeFitZoom = () => {
+    const el = containerRef.current;
+    if (!el || el.clientWidth <= 0) return null;
+    const padding = window.innerWidth <= 640 ? 16 : 36;
+    const containerWidth = el.clientWidth - padding;
+    const a4WidthPx = 794;
+    if (containerWidth < a4WidthPx) {
+      return Number(Math.max(0.32, Math.min(1, containerWidth / a4WidthPx)).toFixed(2));
+    }
+    return 0.85;
+  };
+
   useEffect(() => {
-    const handleResize = () => {
-      if (containerRef.current) {
-        const padding = window.innerWidth <= 640 ? 16 : 48;
-        const containerWidth = containerRef.current.clientWidth - padding;
-        const a4WidthPx = 794;
-        if (containerWidth < a4WidthPx) {
-          const autoScale = Math.max(0.32, Math.min(1, containerWidth / a4WidthPx));
-          setZoom(Number(autoScale.toFixed(2)));
-        } else {
-          setZoom(0.85);
-        }
-      }
+    const updateZoom = () => {
+      const next = computeFitZoom();
+      if (next !== null) setZoom(next);
     };
 
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    updateZoom();
+    const el = containerRef.current;
+    let observer: ResizeObserver | null = null;
+    if (el && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateZoom);
+      observer.observe(el);
+    }
+    window.addEventListener('resize', updateZoom);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateZoom);
+    };
   }, []);
 
-  const handleZoomIn = () => setZoom((prev) => Math.min(1.4, prev + 0.1));
-  const handleZoomOut = () => setZoom((prev) => Math.max(0.4, prev - 0.1));
-  const handleResetZoom = () => setZoom(0.85);
+  const handleZoomIn = () => setZoom((prev) => Math.min(1.4, Number((prev + 0.1).toFixed(2))));
+  const handleZoomOut = () => setZoom((prev) => Math.max(0.32, Number((prev - 0.1).toFixed(2))));
+  const handleResetZoom = () => {
+    const next = computeFitZoom();
+    setZoom(next !== null ? next : 0.85);
+  };
 
   const handleDownloadPdf = async () => {
     if (currentConfig.isPro && !isUnlocked) {
@@ -257,13 +272,21 @@ export const CoverLetterPreview: React.FC<CoverLetterPreviewProps> = ({
 
       {/* A4 Sheet Container */}
       <div
-        className="a4-zoom-container"
+        className="a4-zoom-outer"
         style={{
-          transform: `scale(${zoom})`,
+          width: `${Math.round(794 * zoom)}px`,
+          minHeight: `${Math.round(1123 * zoom)}px`,
         }}
       >
-        <div id="cover-letter-a4-document" className="a4-page-wrapper">
-          {renderTemplate()}
+        <div
+          className="a4-zoom-container"
+          style={{
+            transform: `scale(${zoom})`,
+          }}
+        >
+          <div id="cover-letter-a4-document" className="a4-page-wrapper">
+            {renderTemplate()}
+          </div>
         </div>
       </div>
     </div>
