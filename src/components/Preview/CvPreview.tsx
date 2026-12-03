@@ -99,7 +99,7 @@ export const CvPreview: React.FC<CvPreviewProps> = ({
     >
       {/* Top Floating Control Bar */}
       <div
-        className="no-print"
+        className="preview-toolbar no-print"
         style={{
           display: 'flex',
           justifyContent: 'space-between',
@@ -252,12 +252,9 @@ export const CvPreview: React.FC<CvPreviewProps> = ({
 
       {/* A4 Canvas Page Wrapper */}
       <div
+        className="a4-zoom-container"
         style={{
           transform: `scale(${zoom})`,
-          transformOrigin: 'top center',
-          transition: 'transform 0.15s ease-out',
-          marginBottom: '40px',
-          position: 'relative',
         }}
       >
         <div id="cv-a4-document" className="a4-page-wrapper">
