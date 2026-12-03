@@ -84,6 +84,7 @@ export const LanguagesEditor: React.FC<LanguagesEditorProps> = ({ items, languag
         {items.map((lang) => (
           <div
             key={lang.id}
+            className="lang-row"
             style={{
               display: 'flex',
               gap: '12px',
@@ -94,7 +95,7 @@ export const LanguagesEditor: React.FC<LanguagesEditorProps> = ({ items, languag
               border: '1px solid var(--border-color)',
             }}
           >
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: '140px' }}>
               <input
                 type="text"
                 className="form-input"
@@ -104,7 +105,7 @@ export const LanguagesEditor: React.FC<LanguagesEditorProps> = ({ items, languag
               />
             </div>
 
-            <div style={{ width: '180px' }}>
+            <div className="lang-select-wrap" style={{ width: '180px' }}>
               <select
                 className="form-select"
                 value={lang.proficiency}

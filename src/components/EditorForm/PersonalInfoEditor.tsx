@@ -35,6 +35,7 @@ export const PersonalInfoEditor: React.FC<PersonalInfoEditorProps> = ({ data, la
 
       {/* Profile Photo Uploader Section */}
       <div
+        className="photo-uploader-box"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -108,9 +109,19 @@ export const PersonalInfoEditor: React.FC<PersonalInfoEditorProps> = ({ data, la
           </div>
 
           {/* Photo Shape Radios */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-            <span style={{ fontWeight: 600 }}>{t.photoShape}:</span>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              rowGap: '6px',
+              flexWrap: 'wrap',
+              fontSize: '0.78rem',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{t.photoShape}:</span>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
               <input
                 type="radio"
                 name="photoShape"
@@ -119,7 +130,7 @@ export const PersonalInfoEditor: React.FC<PersonalInfoEditorProps> = ({ data, la
               />
               {t.circle}
             </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
               <input
                 type="radio"
                 name="photoShape"
@@ -128,7 +139,7 @@ export const PersonalInfoEditor: React.FC<PersonalInfoEditorProps> = ({ data, la
               />
               {t.rounded}
             </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
               <input
                 type="radio"
                 name="photoShape"

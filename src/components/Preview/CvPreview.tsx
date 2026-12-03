@@ -33,30 +33,45 @@ export const CvPreview: React.FC<CvPreviewProps> = ({
   const currentTplConfig = TEMPLATES_CONFIG.find((t) => t.id === settings.templateId) || TEMPLATES_CONFIG[0];
   const isUnlocked = isTemplateUnlocked(settings.templateId);
 
-  // Auto fit zoom on mount for desktop and mobile
+  // Auto fit zoom cleanly on desktop, laptop, tablet, and mobile (including tab switches)
+  const computeFitZoom = () => {
+    const el = previewContainerRef.current;
+    if (!el || el.clientWidth <= 0) return null;
+    const padding = window.innerWidth <= 640 ? 16 : 36;
+    const containerWidth = el.clientWidth - padding;
+    const a4WidthPx = 794;
+    if (containerWidth < a4WidthPx) {
+      return Number(Math.max(0.32, Math.min(1, containerWidth / a4WidthPx)).toFixed(2));
+    }
+    return 0.85;
+  };
+
   useEffect(() => {
-    const handleResize = () => {
-      if (previewContainerRef.current) {
-        const padding = window.innerWidth <= 640 ? 16 : 48;
-        const containerWidth = previewContainerRef.current.clientWidth - padding;
-        const a4WidthPx = 794;
-        if (containerWidth < a4WidthPx) {
-          const autoScale = Math.max(0.32, Math.min(1, containerWidth / a4WidthPx));
-          setZoom(Number(autoScale.toFixed(2)));
-        } else {
-          setZoom(0.85);
-        }
-      }
+    const updateZoom = () => {
+      const next = computeFitZoom();
+      if (next !== null) setZoom(next);
     };
 
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    updateZoom();
+    const el = previewContainerRef.current;
+    let observer: ResizeObserver | null = null;
+    if (el && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateZoom);
+      observer.observe(el);
+    }
+    window.addEventListener('resize', updateZoom);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateZoom);
+    };
   }, []);
 
-  const handleZoomIn = () => setZoom((prev) => Math.min(1.4, prev + 0.1));
-  const handleZoomOut = () => setZoom((prev) => Math.max(0.4, prev - 0.1));
-  const handleResetZoom = () => setZoom(0.85);
+  const handleZoomIn = () => setZoom((prev) => Math.min(1.4, Number((prev + 0.1).toFixed(2))));
+  const handleZoomOut = () => setZoom((prev) => Math.max(0.32, Number((prev - 0.1).toFixed(2))));
+  const handleResetZoom = () => {
+    const next = computeFitZoom();
+    setZoom(next !== null ? next : 0.85);
+  };
 
   const handleDownloadPdf = async () => {
     if (currentTplConfig.isPro && !isUnlocked) {
@@ -252,13 +267,21 @@ export const CvPreview: React.FC<CvPreviewProps> = ({
 
       {/* A4 Canvas Page Wrapper */}
       <div
-        className="a4-zoom-container"
+        className="a4-zoom-outer"
         style={{
-          transform: `scale(${zoom})`,
+          width: `${Math.round(794 * zoom)}px`,
+          minHeight: `${Math.round(1123 * zoom)}px`,
         }}
       >
-        <div id="cv-a4-document" className="a4-page-wrapper">
-          {renderTemplate()}
+        <div
+          className="a4-zoom-container"
+          style={{
+            transform: `scale(${zoom})`,
+          }}
+        >
+          <div id="cv-a4-document" className="a4-page-wrapper">
+            {renderTemplate()}
+          </div>
         </div>
       </div>
     </div>

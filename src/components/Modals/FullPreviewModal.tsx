@@ -318,7 +318,8 @@ export const FullPreviewModal: React.FC<FullPreviewModalProps> = ({
         style={{
           flex: 1,
           overflowY: 'auto',
-          padding: '28px 16px',
+          overflowX: 'hidden',
+          padding: window.innerWidth <= 640 ? '16px 8px' : '28px 16px',
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'flex-start',
@@ -326,14 +327,20 @@ export const FullPreviewModal: React.FC<FullPreviewModalProps> = ({
       >
         <div
           onClick={(e) => e.stopPropagation()}
+          className="a4-zoom-outer"
           style={{
-            transform: `scale(${zoom})`,
-            transformOrigin: 'top center',
-            transition: 'transform 0.15s ease-out',
-            marginBottom: '40px',
+            width: `${Math.round(794 * zoom)}px`,
+            minHeight: `${Math.round(1123 * zoom)}px`,
           }}
         >
-          <div className="a4-page-wrapper">{renderDocument()}</div>
+          <div
+            className="a4-zoom-container"
+            style={{
+              transform: `scale(${zoom})`,
+            }}
+          >
+            <div className="a4-page-wrapper">{renderDocument()}</div>
+          </div>
         </div>
       </div>
     </div>

@@ -123,6 +123,7 @@ export const EducationEditor: React.FC<EducationEditorProps> = ({ items, languag
 
             {/* Is BacII Toggle Card */}
             <div
+              className="bacii-toggle-row"
               style={{
                 backgroundColor: edu.isBacII ? 'var(--primary-light)' : 'var(--bg-surface)',
                 border: '1px solid var(--border-color)',
@@ -131,6 +132,8 @@ export const EducationEditor: React.FC<EducationEditorProps> = ({ items, languag
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '10px',
               }}
             >
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
@@ -148,7 +151,7 @@ export const EducationEditor: React.FC<EducationEditorProps> = ({ items, languag
               </label>
 
               {edu.isBacII && (
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                <div className="bacii-selectors" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                   {/* Grade Selector */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>{t.bacGrade}:</span>
