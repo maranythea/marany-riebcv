@@ -31,6 +31,7 @@ import { MyResumesModal } from './components/Account/MyResumesModal';
 import { UpgradeModal } from './components/Pricing/UpgradeModal';
 import { PwaInstallModal } from './components/Modals/PwaInstallModal';
 import { MonetizationGuideModal } from './components/Modals/MonetizationGuideModal';
+import { FullPreviewModal } from './components/Modals/FullPreviewModal';
 import { Edit3, Eye, ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 
 const STORAGE_DATA_KEY = 'marany_riebcv_data_v1';
@@ -123,6 +124,7 @@ function CvBuilderApp() {
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [isPwaInstallModalOpen, setIsPwaInstallModalOpen] = useState(false);
   const [isMonetizationGuideModalOpen, setIsMonetizationGuideModalOpen] = useState(false);
+  const [isFullPreviewOpen, setIsFullPreviewOpen] = useState(false);
   const [upgradeTargetTemplate, setUpgradeTargetTemplate] = useState<TemplateId | undefined>();
   const [upgradeTargetCoverLetterTemplate, setUpgradeTargetCoverLetterTemplate] = useState<CoverLetterTemplateId | undefined>();
 
@@ -303,6 +305,7 @@ function CvBuilderApp() {
         }
         onOpenPwaModal={() => setIsPwaInstallModalOpen(true)}
         onOpenMonetizationGuide={() => setIsMonetizationGuideModalOpen(true)}
+        onOpenPreviewModal={() => setIsFullPreviewOpen(true)}
         onDownloadPdf={handleDownloadPdf}
       />
 
@@ -589,6 +592,18 @@ function CvBuilderApp() {
           setIsMonetizationGuideModalOpen(false);
           setIsUpgradeModalOpen(true);
         }}
+      />
+
+      <FullPreviewModal
+        isOpen={isFullPreviewOpen}
+        activeDocType={activeDocType}
+        cvData={cvData}
+        cvSettings={settings}
+        coverLetterData={coverLetterData}
+        coverLetterSettings={coverLetterSettings}
+        onClose={() => setIsFullPreviewOpen(false)}
+        onOpenUpgradeForTemplate={handleOpenUpgradeForTemplate}
+        onOpenUpgradeForCoverLetterTemplate={handleOpenUpgradeForCoverLetterTemplate}
       />
     </div>
   );
